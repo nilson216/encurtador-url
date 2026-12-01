@@ -7,6 +7,11 @@ export default $config({
       removal: input?.stage === "production" ? "retain" : "remove",
       protect: ["production"].includes(input?.stage),
       home: "aws",
+      providers: {
+        aws: {
+          profile: "sst",
+        },
+      },
     };
   },
   async run() {
@@ -27,7 +32,7 @@ export default $config({
         nodes: 1,
       },
     });
-    const cluster = new sst.aws.Cluster("MyCluster", { vpc }); // ECS
+    const cluster = new sst.aws.Cluster("MyCluster", { vpc });
     const service = new sst.aws.Service("MyService", {
       capacity: {
         fargate: {
@@ -50,11 +55,7 @@ export default $config({
         mongoMaxPoolSize,
       ],
       loadBalancer: {
-        domain: "bitly.fullstackclub.com.br", // route 53
-        rules: [
-          { listen: "80/http", forward: "8080/http" },
-          { listen: "443/https", forward: "8080/http" },
-        ],
+        rules: [{ listen: "80/http", forward: "8080/http" }],
       },
       dev: {
         command: "pnpm run dev",

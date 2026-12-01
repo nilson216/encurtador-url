@@ -2,10 +2,10 @@ import { FastifyInstance } from "fastify";
 import { ZodTypeProvider } from "fastify-type-provider-zod";
 import z from "zod";
 
+import { nextId } from "../lib/counter.js";
 import { env } from "../lib/env.js";
 import { decodeShortCode, encodeId } from "../lib/hashids.js";
 import { urlsCollection } from "../lib/mongo.js";
-import { COUNTER_KEY, redis } from "../lib/redis.js";
 import {
   ErrorSchema,
   RedirectParamsSchema,
@@ -31,7 +31,7 @@ export const urlRoutes = async (app: FastifyInstance) => {
     handler: async (request, reply) => {
       const longUrl = request.body.url;
 
-      const id = await redis.incr(COUNTER_KEY);
+      const id = await nextId();
       const shortCode = encodeId(id);
 
       await urlsCollection.insertOne({

@@ -2,26 +2,35 @@ import { Cluster, Redis } from "ioredis";
 
 import { Resource } from "sst";
 
-export const redis = new Cluster(
-  [
+import { env, isSstLinked } from "./env.js";
+
+const createSstCluster = () =>
+  new Cluster(
+    [
+      {
+        host: Resource.MyRedis.host,
+        port: Resource.MyRedis.port,
+      },
+    ],
     {
-      host: Resource.MyRedis.host,
-      port: Resource.MyRedis.port,
+      redisOptions: {
+        tls: { checkServerIdentity: () => undefined },
+        username: Resource.MyRedis.username,
+        password: Resource.MyRedis.password,
+      },
     },
-  ],
-  {
-    redisOptions: {
-      tls: { checkServerIdentity: () => undefined },
-      username: Resource.MyRedis.username,
-      password: Resource.MyRedis.password,
-    },
-  },
-);
+  );
 
-export const COUNTER_KEY = "url:counter";
+const createClient = (): Redis | Cluster | null => {
+  if (isSstLinked) {
+    return createSstCluster();
+  }
 
-export const COUNTER_START = 238_328;
+  if (env.REDIS_URL) {
+    return new Redis(env.REDIS_URL);
+  }
 
-export const connectRedis = async () => {
-  await redis.set(COUNTER_KEY, COUNTER_START - 1, "NX");
+  return null;
 };
+
+export const redis = createClient();

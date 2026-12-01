@@ -13,8 +13,9 @@ import {
 } from "fastify-type-provider-zod";
 import z from "zod";
 
+import { initializeCounter } from "./lib/counter.js";
 import { connectMongo, mongoClient } from "./lib/mongo.js";
-import { connectRedis, redis } from "./lib/redis.js";
+import { redis } from "./lib/redis.js";
 import { urlRoutes } from "./routes/urls.js";
 
 const app = Fastify({
@@ -78,7 +79,7 @@ await app.register(fastifySwagger, {
       },
       {
         description: "Production",
-        url: "https://bitly.fullstackclub.com.br",
+        url: env.BASE_URL,
       },
     ],
   },
@@ -86,7 +87,7 @@ await app.register(fastifySwagger, {
 });
 
 await app.register(fastifyCors, {
-  origin: ["http://localhost:3000"],
+  origin: env.CORS_ORIGIN,
   credentials: true,
 });
 
@@ -132,7 +133,7 @@ app.withTypeProvider<ZodTypeProvider>().route({
 });
 
 app.addHook("onClose", async () => {
-  await Promise.allSettled([mongoClient.close(), redis.quit()]);
+  await Promise.allSettled([mongoClient.close(), redis?.quit()]);
 });
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
@@ -144,12 +145,13 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
 }
 
 try {
-  await Promise.all([connectMongo(), connectRedis()]);
+  await connectMongo();
+  await initializeCounter();
 
-  await app.listen({ host: "0.0.0.0", port: env.PORT });
+  await app.listen({ host: env.HOST, port: env.PORT });
   app.log.info(`API docs available at http://localhost:${env.PORT}/docs`);
 } catch (err) {
   app.log.error(err);
-  await Promise.allSettled([mongoClient.close(), redis.quit()]);
+  await Promise.allSettled([mongoClient.close(), redis?.quit()]);
   process.exit(1);
 }

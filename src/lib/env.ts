@@ -1,6 +1,9 @@
-import { Resource } from "sst";
+import "dotenv/config";
 
+import { Resource } from "sst";
 import z from "zod";
+
+export const isSstLinked = "App" in Resource;
 
 const envSchema = z.object({
   NODE_ENV: z
@@ -9,22 +12,39 @@ const envSchema = z.object({
   HOST: z.string().default("0.0.0.0"),
   PORT: z.coerce.number().int().positive().default(3333),
   BASE_URL: z.url().transform((url) => url.replace(/\/+$/, "")),
+  CORS_ORIGIN: z
+    .string()
+    .default("http://localhost:3000")
+    .transform((origins) =>
+      origins
+        .split(",")
+        .map((origin) => origin.trim().replace(/\/+$/, ""))
+        .filter(Boolean),
+    ),
   MONGO_URL: z.string().min(1),
   MONGO_DB_NAME: z.string().min(1).default("url_shortener"),
   MONGO_MAX_POOL_SIZE: z.coerce.number().int().positive().default(100),
+  REDIS_URL: z
+    .string()
+    .optional()
+    .transform((url) => url?.trim() || undefined),
   HASHIDS_SALT: z.string().min(1),
   HASHIDS_MIN_LENGTH: z.coerce.number().int().min(0).default(7),
 });
 
-const parsed = envSchema.safeParse({
-  MONGO_URL: Resource.MongoUrl.value,
-  HASHIDS_SALT: Resource.HashIdsSalt.value,
-  HASHIDS_MIN_LENGTH: Resource.HashIdsMinLength.value,
-  PORT: Resource.Port.value,
-  BASE_URL: Resource.BaseUrl.value,
-  NODE_ENV: Resource.NodeEnv.value,
-  MONGO_MAX_POOL_SIZE: Resource.MongoMaxPoolSize.value,
-});
+const sstLinkedValues = isSstLinked
+  ? {
+      MONGO_URL: Resource.MongoUrl.value,
+      HASHIDS_SALT: Resource.HashIdsSalt.value,
+      HASHIDS_MIN_LENGTH: Resource.HashIdsMinLength.value,
+      PORT: Resource.Port.value,
+      BASE_URL: Resource.BaseUrl.value,
+      NODE_ENV: Resource.NodeEnv.value,
+      MONGO_MAX_POOL_SIZE: Resource.MongoMaxPoolSize.value,
+    }
+  : {};
+
+const parsed = envSchema.safeParse({ ...process.env, ...sstLinkedValues });
 
 if (!parsed.success) {
   console.error("Invalid environment variables:");

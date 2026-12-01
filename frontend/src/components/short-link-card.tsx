@@ -53,7 +53,7 @@ export function ShortLinkCard({ link }: ShortLinkCardProps) {
           href={link.shortUrl}
           target="_blank"
           rel="noreferrer"
-          className="font-mono text-xl font-medium break-all underline-offset-4 hover:underline sm:text-2xl"
+          className="font-mono text-lg font-medium break-all underline-offset-4 hover:underline sm:text-xl"
         >
           {link.shortUrl}
         </a>

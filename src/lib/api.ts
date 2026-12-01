@@ -1,5 +1,6 @@
-const API_URL =
-  import.meta.env.VITE_API_URL ?? 'https://bitly.fullstackclub.com.br'
+const API_URL = (
+  import.meta.env.VITE_API_URL ?? 'http://localhost:8080'
+).replace(/\/+$/, '')
 
 export interface ShortenedUrl {
   shortCode: string

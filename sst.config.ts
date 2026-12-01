@@ -11,7 +11,6 @@ export default $config({
   },
   async run() {
     new sst.aws.StaticSite("MyWeb", {
-      domain: "bitly-app.fullstackclub.com.br",
       build: {
         command: "pnpm run build",
         output: "dist",

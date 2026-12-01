@@ -84,6 +84,12 @@ pnpm test
 
 Os testes cobrem o fluxo de encurtar e redirecionar, os códigos inexistentes, a validação da URL e o contador no MongoDB. Eles usam dublês de MongoDB e Redis em memória, então rodam sem nenhum banco.
 
+## Deploy no Render
+
+O `render.yaml` na raiz descreve os dois serviços: a API (`curto-nilson-api`, contêiner Docker a partir de `backend/Dockerfile`) e a interface (`curto-nilson`, site estático). No Render, crie um Blueprint apontando para este repositório e informe o `MONGO_URL` quando ele pedir. O `HASHIDS_SALT` é gerado na criação e o `BASE_URL` usa o endereço público que o Render dá ao serviço.
+
+`CORS_ORIGIN` e `VITE_API_URL` estão fixos com os endereços `onrender.com` esperados para esses nomes. Se o Render der outro endereço a algum serviço, ajuste as duas variáveis.
+
 ## Deploy na AWS com SST
 
 `backend/sst.config.ts` descreve a infraestrutura da imersão: VPC, cluster Redis no ElastiCache e a API em ECS Fargate atrás de um load balancer. `frontend/sst.config.ts` publica a interface como site estático. Esses recursos são cobrados enquanto ficam no ar.

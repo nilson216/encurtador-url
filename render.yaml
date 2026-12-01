@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: curto-nilson-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: BASE_URL
+        fromService:
+          name: curto-nilson-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: CORS_ORIGIN
+        value: https://curto-nilson.onrender.com
+      - key: MONGO_URL
+        sync: false
+      - key: HASHIDS_SALT
+        generateValue: true
+
+  - type: web
+    name: curto-nilson
+    runtime: static
+    rootDir: frontend
+    buildCommand: npx --yes pnpm@12.5.1 install --frozen-lockfile && npx --yes pnpm@12.5.1 run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://curto-nilson-api.onrender.com
